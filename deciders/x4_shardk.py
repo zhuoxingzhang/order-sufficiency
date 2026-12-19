@@ -1,4 +1,4 @@
-"""E4: Theorem 5.3 (admissible shard keys for class K) on the copies of GitLab (Figure 8).
+"""E4: Theorem 5.1 (admissible shard keys for class K) on the copies of GitLab (Figure 9).
 
 Copies are the INDs R[P D] <= S[L C] that GitLab maintains: the attribute copies that the static
 analyzer of apps/ finds in the code (evidence assigned, created, pushed; 'code') and the sharding-key
@@ -23,7 +23,7 @@ witness agree on their shard keys: the pointer of R is its sharding key and S is
 sharding-key copy R[P SK(R)] <= S[L SK(S)] runs along the same pointer.  This is a one-hop chase,
 so 'carried' is a lower bound.
 
-Theorem 5.3 asks every IND that violates condition (4) of Theorem 4.5 to carry the shard key
+Theorem 5.1 asks every IND that violates condition (4) of Theorem 4.2 to carry the shard key
 (violate_cond4, violate_cond4_carried); for fresh updates, every IND whose copy and source are both
 mutable must carry it (two_mutable, Appendix A.4).
 Usage: python -I x4_shardk.py <out.json>"""
@@ -112,7 +112,7 @@ def assess(star):
     for (R, P, S, D, C), ev in sorted(inds.items()):
         Cm, Dm = is_mut(S, C, star), is_mut(R, D, star)
         Pm = any(is_mut(R, p, star) for p in P)
-        viol = Cm and (Pm or Dm)               # condition (4) of Theorem 4.5 fails
+        viol = Cm and (Pm or Dm)               # condition (4) of Theorem 4.2 fails
         rows.append(dict(R=R, P=list(P), S=S, D=D, C=C, ev=ev, src=source((R, P, S, D, C), ev),
                          Cm=Cm, Dm=Dm, Pm=Pm, viol=viol,
                          two=Cm and Dm, carries=carries(R, P, S), group=[group(R)[0], group(S)[0]]))
@@ -161,7 +161,7 @@ for k in ('precise', 'with_star', 'filtered', 'frozen'):
                                  'violate_cond4', 'violate_cond4_carried', 'two_mutable', 'two_mutable_carried',
                                  'gap_only')})
 print('sharding keys modified by code:', len(sk_mut), 'of', res['declared_sharding_keys'], sk_mut[:20])
-print('Figure 8 (code + sk copies): violating, carried')
+print('Figure 9 (code + sk copies): violating, carried')
 for k, name in (('precise', 'every write'), ('filtered', 'no initial writes'), ('frozen', 'frozen sharding keys')):
     b = res[k]['by_source']
     print('  %-22s %4d %4d' % (name, b['code']['violate_cond4'] + b['sk']['violate_cond4'],

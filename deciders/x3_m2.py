@@ -3,7 +3,7 @@
 For random class-K schemas (gen_scale.gen_K; families: layered = two layers of relations, dag =
 any earlier relation, dense = two base attributes and six INDs per relation) every non-key attribute is mutable (Fz = PK) and has
 a weight in 1..10 (the number of update templates that modify it).  The conflict graph H of
-Theorem 5.1 is built and solved by
+Theorem A.23 is built and solved by
   mincut   exact, when H is bipartite (always for the layered family);
   approx   2-approximation (local ratio with clean-up);
   lp       LP lower bound (min cut on the bipartite double cover);

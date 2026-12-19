@@ -1,9 +1,9 @@
-"""Proposition A.8 (unique keys) when the pointers of two INDs overlap.
+"""Proposition A.18 (unique keys) when the pointers of two INDs overlap.
 
 An earlier version of Appendix A.3 defined Fz* without iteration ("adding pointers changes no set X_rho"), which fails when
 an IND rho' shares part of its pointer with an IND rho whose pointer Fz* adds: the shared attributes
 are then frozen, so their counterparts in L' enter X_rho', which may now contain a unique key.
-Three predictions of Prop. 4.7 with a freeze M in place of Fz are compared with the bounded search:
+Three predictions of Prop. A.17 with a freeze M in place of Fz are compared with the bounded search:
   paper  M = Fz plus the pointer of every IND whose X_rho, computed under Fz, holds a unique key of S
   code   uk_big.pinned as it was before 2026-10-20 (iterated, but X_rho holds only the sources with
          frozen copies, not L), kept here as pinned_without_l; uk_big.pinned now equals 'fix'

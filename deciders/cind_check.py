@@ -1,4 +1,4 @@
-"""Theorem 4.9 (conditional INDs): bounded SAT check on random schemas of class C and on named families.
+"""Theorem 4.5 (conditional INDs): bounded SAT check on random schemas of class C and on named families.
 
 Class C: only FDs are primary keys, acyclic IND graph, every IND is R[P; f in A] <= S[L; g in B] with
 L = PK(S) (a foreign key has no conditions), where
@@ -8,7 +8,7 @@ L = PK(S) (a foreign key has no conditions), where
       relation with no other CIND;
   (ii) the pointer of a CIND with a right condition does not lie inside the primary key of its relation.
 (a) is the chain condition of class C, (i) and (ii) are the two restrictions of part (2) (Appendix A.3).
-Predictions on C (Theorem 4.9):
+Predictions on C (Theorem 4.5):
   exec   every update (modification, and also mixed insert/delete/modify) is executable;
   canon  the canonical order (enable top-down, others, disable bottom-up) is legal;
   comm   every modification update is order-insensitive iff every CIND with a mutable right
@@ -59,7 +59,7 @@ def pred_comm_C(sch, Fz):
 
 
 def k_cond4(sch, Fz):
-    """Condition (4) of Theorem 4.5 for the copy INDs (those with C)."""
+    """Condition (4) of Theorem 4.2 for the copy INDs (those with C)."""
     for d in sch['inds']:
         if not d['C']:
             continue
@@ -90,7 +90,7 @@ def closure(X, fds):
 
 
 def fd_cond4(sch, Fz, fresh=False):
-    """Condition (4) of Theorem 3.6 per relation (Proposition 3.8 if fresh), with the primary key and
+    """Condition (4) of Theorem 3.6 per relation (Proposition 3.7 if fresh), with the primary key and
     unique keys as FDs."""
     for r, attrs in sch['rels'].items():
         fds = [(sch['pk'][r], a) for a in attrs]

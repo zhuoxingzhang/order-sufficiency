@@ -32,3 +32,34 @@ Result.  Each of the 16 templates has such a reader, and for 13 of them the read
 
 Almost every such reader acts on the copy while the source already holds the new value.
 Today GitLab writes G12, G13 and G14 in one transaction under a temporary exemption from its guard against cross-database writes, and Sentry replicates its copies through outboxes that are drained after the commit and retried periodically, so the disagreement lasts until the copy is written.
+
+## Designs that avoid the need (Section 4.4 and Appendix B.1)
+
+Question.  Which option of Section 4.4 does the code suggest for each template, so that it would no longer need atomic visibility?
+
+Method.  For each template, we read what the reader of the first table does with a stale copy and with a missing copy, and whether it has the source at hand.
+The options are proposals that follow from the code at these commits; we did not change the applications.
+
+- *harmless side*: the reader only needs the copy to err on one side, a one-way condition, so a write order suffices (7 templates).
+- *new rows*: the new value goes into a new row, so nothing is overwritten (4 templates).
+- *source*: the reader uses the source or computes the value from it (4 templates).
+- *one shard*: the copies lie on the shard of their source, or the template keeps atomic visibility (1 template).
+
+| Template | Option | Why the code permits it |
+|---|---|---|
+| G12 | harmless side | `app/services/authn/users/update_two_factor_requirement_service.rb` computes the requirement from the memberships.  It is set before a membership is added and cleared after the membership has ended, so no member of an enforcing group goes without it |
+| G13 | one shard | the lookup by path needs a route for every descendant of the group, and all of them contain the old path |
+| G14 | source | the claims can take the path from `build_full_path` (`app/models/concerns/routable.rb:127`), which starts from the namespace that the claims read anyway |
+| R02 | harmless side | `User.has_org_requiring_2fa` (`users/models/user.py:501`) reads the copied flag and the copied status.  The requirement is set in the copy first and cleared there last; the name is only displayed |
+| R03 | new rows | the rename already reserves the new slug in a row of its own (`TEMPORARY_RENAME_ALIAS`, `hybridcloud/services/control_organization_provisioning/impl.py`) before it gives up the old one |
+| R06 | source | the deletion of the organizations runs in their cells, which hold the roles, so the cell can decide whether another owner remains |
+| R11 | new rows | every upload gets a new identifier (`models/avatars/base.py:163`), so the old file can stay until the copy has the new one; without a copy, the reader shows the initials |
+| R17 | source | the task has just loaded the users of the members by RPC (`tasks/auth/auth.py:157`) and can mail to their current address instead of the copy |
+| R20 | harmless side | `query_sso_state` (`auth/services/access/service.py:60`) waives single sign-on if the copied flag `allow_unlinked` is set or the copy is missing.  The flag is set in the source first and cleared in the copy first |
+| R23 | harmless side | `auth_identity_is_valid` (`auth/services/access/service.py:41`) compares the copied time of the last verification with a limit.  This time only grows, so a copy that lags refuses a session at worst |
+| R26 | new rows | a key whose copy is missing is refused (`api/authentication.py:302`), so the copy can be deleted before its scopes change and inserted anew afterwards |
+| R29 | new rows | `ApiToken.refresh` (`models/apitoken.py:481`) overwrites the token in place, whereas a new row would leave the old one to be revoked, as GitLab does; a token without a copy is refused (`api/authentication.py:489`) |
+| R32 | harmless side | a token without an active copy is refused (`api/authentication.py:716`), so the copies are deactivated before the source |
+| R34 | source | the task that reads the copied events holds the current ones in `installation.sentry_app.events` (`sentry_apps/tasks/sentry_apps.py:864-881`) |
+| D07 | harmless side | `sync_scim_team_privileges` (`tasks/scim/privilege_sync.py:141`) runs after the membership has changed.  If it revokes before a membership ends and grants after one begins, nobody holds the privileges without it |
+| D14 | harmless side | as for D07 |

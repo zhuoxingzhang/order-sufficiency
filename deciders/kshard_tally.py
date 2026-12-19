@@ -1,4 +1,4 @@
-"""Tally of the bounded SAT check of Theorem 5.3 (kshard.py, kshard_recheck.py; Appendix A.4).
+"""Tally of the bounded SAT check of Theorem 5.1 (kshard.py, kshard_recheck.py; Appendix A.4).
 
 For arbitrary modification updates: the predicted executable combinations without a counterexample,
 the predicted non-executable ones with a counterexample in the first run or in a recheck, and the

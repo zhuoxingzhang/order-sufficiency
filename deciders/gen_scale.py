@@ -9,7 +9,7 @@ frozen set (PK plus each other attribute with probability 1/2).
   A       FDs plus foreign keys to the primary key of an earlier relation (acyclic, single key).
   K       PK-only FDs; INDs R[p D] <= S[k C] to earlier relations, |C| copies each (0-2);
           `layered` puts relations in two layers and only links across them, so the conflict graph
-          of Theorem 5.1 is bipartite."""
+          of Theorem A.23 is bipartite."""
 import random
 
 

@@ -1,0 +1,5 @@
+new_collations_enabled_on_first_bootstrap = true
+[log]
+level = "warn"
+[performance]
+max-procs = 0

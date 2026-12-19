@@ -1,0 +1,7 @@
+# the block cache has the size of shared_buffers on the Citus workers
+[storage.block-cache]
+capacity = "8GB"
+[storage]
+reserve-space = "0MB"
+[raft-engine]
+enable = true

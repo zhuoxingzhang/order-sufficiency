@@ -1,4 +1,4 @@
-"""E4 under fresh-value modifications (Proposition 3.8).
+"""E4 under fresh-value modifications (Proposition 3.7).
 
 A modification update is fresh if every value that it writes into a left-side attribute (an
 attribute of the primary key or of the left side of a declared FD) is new in its column.  For FDs

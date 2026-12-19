@@ -1,0 +1,47 @@
+sample,item,app,origin,derived value,written,how
+sample1,A04,zulip,corporate/views/remote_billing_page.py:455,status or flag that summarizes rows,in the same transaction,
+sample1,A11,saleor,AttributeValue#destroy,"value of the latest, first or largest row",in the same transaction,
+sample1,A14,saleor,saleor/order/actions.py:873,sum over rows,in the same transaction,
+sample1,A15,saleor,saleor/order/calculations.py:1081,sum over rows,on the next read,prices are recomputed when an order marked should_refresh_prices is read (order/calculations.py)
+sample1,B03,PostHog,products/tasks/backend/logic/services/gateway_usage.py:70,sum over rows,in the same transaction,
+sample1,B05,PostHog,posthog/tasks/stop_surveys_reached_target.py:105,other function of rows,after the commit,"a background job rebuilds the configuration (RemoteConfig, transaction.on_commit)"
+sample1,B06,PostHog,products/replay_vision/backend/temporal/vision_alerts/activities.py:511,"value of the latest, first or largest row",in the same transaction,
+sample1,B08,chatwoot,app/controllers/api/v1/accounts/contacts_controller.rb:96,count of rows,in the same transaction,
+sample1,B13,mastodon,app/controllers/admin/accounts_controller.rb:67,count of rows,in the same transaction,
+sample1,B14,mastodon,User#create,count of rows,in the same transaction,
+sample1,B18,mastodon,app/services/process_mentions_service.rb:18,count of rows,in the same transaction,
+sample1,C02,discourse,plugins/discourse-ai/lib/ai_bot/user_flair.rb:43,count of rows,after the commit,"after_commit callback of the membership (group_user.rb), recomputed every 12 hours"
+sample1,C06,discourse,DiscourseEvents::Calendar::Event#destroy,status or flag that summarizes rows,in the same transaction,
+sample1,C09,spree,spree/core/app/workflows/spree/fulfillments/fulfill.rb:293,status or flag that summarizes rows,after the commit,subscriber to the after_commit event of the fulfillment (publishable.rb)
+sample1,C10,spree,spree/providers/stripe/app/models/spree_stripe/gateway/payment_sessions.rb:114,sum over rows,after the commit,subscriber to the after_commit event of the payment (payment/custom_events.rb)
+sample1,C18,instructure,lib/sis/group_membership_importer.rb:75,other function of rows,after the commit,after_commit callback that queues a background job (group_membership.rb)
+sample2,U05,zulip,zerver/actions/message_edit.py:1779,status or flag that summarizes rows,in the same transaction,
+sample2,U08,zulip,zerver/webhooks/redmine/view.py:107,"value of the latest, first or largest row",in the same transaction,
+sample2,U09,zulip,zerver/webhooks/jira/view.py:354,"value of the latest, first or largest row",in the same transaction,
+sample2,V06,saleor,saleor/graphql/payment/mutations/transaction/transaction_process.py:180,sum over rows,after the commit,separate statements after the event is stored (payment/utils.py)
+sample2,V08,saleor,saleor/order/calculations.py:984,sum over rows,on the next read,prices are recomputed when an order marked should_refresh_prices is read (order/calculations.py)
+sample2,V09,saleor,saleor/graphql/order/dataloaders.py:398,sum over rows,on the next read,prices are recomputed when an order marked should_refresh_prices is read (order/calculations.py)
+sample2,V15,openedx,lms/djangoapps/instructor/views/api.py:2103,other function of rows,after the commit,background jobs recompute the grades (grades/signals/handlers.py)
+sample2,W01,PostHog,products/canvas/backend/actions.py:182,"value of the latest, first or largest row",in the same transaction,
+sample2,W03,PostHog,products/commands/backend/logic/handlers.py:171,"value of the latest, first or largest row",in the same transaction,
+sample2,W04,PostHog,products/customer_analytics/backend/presentation/views/views.py:1706,"value of the latest, first or largest row",after the commit,a background run writes the result of the synchronization
+sample2,W06,PostHog,products/tasks/backend/facade/api.py:11975,"value of the latest, first or largest row",in the same transaction,
+sample2,W10,mastodon,app/lib/activitypub/activity/remove.rb:11,count of rows,in the same transaction,
+sample2,W12,mastodon,AccountAlias#create,other function of rows,in the same transaction,
+sample2,W13,mastodon,lib/mastodon/cli/accounts.rb:441,count of rows,in the same transaction,
+sample2,W15,mastodon,lib/mastodon/cli/accounts.rb:410,count of rows,in the same transaction,
+sample2,W16,mastodon,app/controllers/api/v2/notifications_controller.rb:60,count of rows,in the same transaction,
+sample2,W17,mastodon,Favourite#create,count of rows,in the same transaction,
+sample2,X01,chatwoot,app/controllers/twilio/callback_controller.rb:3,"value of the latest, first or largest row",after the commit,after_create_commit callback of the message (message.rb)
+sample2,X02,chatwoot,app/listeners/campaign_listener.rb:9,"value of the latest, first or largest row",after the commit,after_create_commit callback of the message (message.rb)
+sample2,X06,chatwoot,Company#destroy,count of rows,in the same transaction,
+sample2,X10,spree,Spree::ProductCategory#create,count of rows,in the same transaction,
+sample2,X12,spree,Spree::CollectionRules::Tag#update,other function of rows,after the commit,after_commit callback of the rule (collection_rule.rb)
+sample2,X14,spree,spree/core/app/workflows/spree/fulfillments/cancel.rb:77,status or flag that summarizes rows,after the commit,subscriber to the after_commit event of the fulfillment (publishable.rb)
+sample2,Y01,discourse,GroupUser#create,count of rows,after the commit,"after_commit callback of the membership (group_user.rb), recomputed every 12 hours"
+sample2,Y04,discourse,app/models/category.rb:947,count of rows,after the commit,separate statement after the post is stored (topic.rb)
+sample2,Y05,discourse,app/controllers/topics_controller.rb:80,count of rows,in the same transaction,
+sample2,Y08,discourse,app/models/topic_tag.rb:31,count of rows,"in the same transaction, repaired periodically",a job recomputes the counters every 12 hours (ensure_db_consistency.rb)
+sample2,Z07,instructure,app/graphql/mutations/update_discussion_read_state.rb:33,count of rows,in the same transaction,
+sample2,Z08,instructure,app/models/authentication_provider.rb:592,other function of rows,after the commit,separate statements after the login is stored (pseudonym.rb)
+sample2,Z09,instructure,app/models/group.rb:588,other function of rows,after the commit,after_commit callback that queues a background job (group_membership.rb)

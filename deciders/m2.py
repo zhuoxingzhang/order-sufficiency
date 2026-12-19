@@ -1,4 +1,4 @@
-"""Theorem 5.1: frozen-attribute choice in class K is weighted vertex cover on the conflict graph H.
+"""Theorem A.23: frozen-attribute choice in class K is weighted vertex cover on the conflict graph H.
 
 Algorithms (pure Python, no dependencies):
   vc_mincut     exact on bipartite H: max-flow / min-cut (Koenig), Dinic.

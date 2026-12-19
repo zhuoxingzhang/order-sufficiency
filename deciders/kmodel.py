@@ -10,11 +10,11 @@ because the INDs are acyclic, so it decides finite implication of INDs (resp. FD
                      chased tuple u (these generate every IND of Sigma+ with left side R)
   fd_closure(R, X)   attributes A with Sigma |= R: X -> A
   keys(R)            minimal keys under Sigma+
-  mstar_chase(Fz)    the frozen closure M* of Definition 3.1 over Sigma+
+  mstar_chase(Fz)    the frozen closure M* of Definition 3.4 over Sigma+
   stab_implies(Fz)   Sigma_stab |= Sigma (Theorem 3.5), by the chase with the stable consequences
 
 Syntactic conditions (per IND rho = R[P D] <= S[K C], position i):
-  cond_orig     the condition of Theorem 4.5:  C_i in Fz  or  (P <= Fz and D_i in Fz)
+  cond_orig     the condition of Theorem 4.2:  C_i in Fz  or  (P <= Fz and D_i in Fz)
   mstar_syn     closure rule on declared INDs: if a key U of S (PK or UK) lies inside M*(S) and inside
                 the right side of rho, and the R-attributes at U's positions lie in M*(R), then every
                 R-attribute whose S-partner lies in M*(S) joins M*(R)
@@ -214,7 +214,7 @@ class Sch:
         return M
 
     def mstar_det(self, Fz):
-        """Definition 3.1 with the key K replaced by any Z inside M(S) at positions in M(R) that
+        """Definition 3.4 with the key K replaced by any Z inside M(S) at positions in M(R) that
         determines Y_i under Sigma+ (two entities of S that agree on Z agree on Y_i in every state,
         and Z, Y_i are unchanged, so X_i is unchanged).  Keyed-route pins are the case Z = P'."""
         M = {r: set(Fz[r]) for r in self.rels}
@@ -405,7 +405,7 @@ class Sch:
         return out
 
     def pin_closure(self, Fz):
-        """M-hat with keyed-route pins inside the closure, alternated with Definition 3.1 over Sigma+
+        """M-hat with keyed-route pins inside the closure, alternated with Definition 3.4 over Sigma+
         until nothing changes."""
         M = self.mstar_chase(Fz)
         while True:
@@ -415,7 +415,7 @@ class Sch:
             M = M2
 
     def pin_lite(self, Fz):
-        """Definition 3.1 over Sigma+ plus one rule: a copy D_i with a pointer in M(R) whose position
+        """Definition 3.4 over Sigma+ plus one rule: a copy D_i with a pointer in M(R) whose position
         is pinned (self.pinned) joins M(R).  No contexts, so partial copies of pointers are missed."""
         M = self.mstar_chase(Fz)
         while True:

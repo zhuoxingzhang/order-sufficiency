@@ -31,8 +31,8 @@ $P -I x3_baseline.py $N 20 results/x3_baseline.jsonl > results/x3_baseline_summa
 $P -I x3_gitlab.py 20 results/x3_gitlab.json > /dev/null
 # 3. MIN-FREEZE: minimum cut vs 2-approximation
 $P -I x3_m2.py $N 5 results/x3_m2.jsonl > results/x3_m2_summary.jsonl
-# 4. design gains on GitLab: shard keys (Theorem 5.2), frozen attributes (Theorem 5.1), fresh updates,
-#    unique keys, shard keys for the copies of the code (Theorem 5.3, Figure 8), frequencies (Figure 9)
+# 4. design gains on GitLab: shard keys (Theorem A.25), frozen attributes (Theorem A.23), fresh updates,
+#    unique keys, shard keys for the copies of the code (Theorem 5.1, Figure 9), frequencies (Figure 10)
 $P -I x4_design.py results/x4_design.json > /dev/null
 $P -I x4_shardkey.py results/x4_shardkey.json > /dev/null
 $P -I x4_fresh.py results/x4_fresh.json > /dev/null
@@ -43,15 +43,15 @@ $P -I x4_freq.py results/x4_freq.json > /dev/null
 $P -I k_beyond.py 3000 7 $N results/k_beyond.jsonl > results/k_beyond.json
 $P -I k_beyond_recheck.py results/k_beyond.jsonl $N results/k_beyond_recheck.json > /dev/null
 $P -I k_beyond_pin.py results/k_beyond.jsonl results/k_beyond_recheck.json $N results/k_beyond_pin.json > /dev/null
-# 6. fresh updates on class K (Proposition 4.7): bounded SAT search over fresh updates only
+# 6. fresh updates on class K (Proposition A.17): bounded SAT search over fresh updates only
 $P -I fresh_k.py 400 7 $N 5 5 results/fresh_k.jsonl > results/fresh_k.txt
 $P -I seq_sanity.py results/fresh_k.jsonl 300 5 5 > results/fresh_k_seq.txt
-# 7. unique keys (Proposition A.8): bounded SAT search with 5 entities, the pairs without a witness
+# 7. unique keys (Proposition A.18): bounded SAT search with 5 entities, the pairs without a witness
 #    searched again with 7 entities
 $P -I fresh_k_uk.py 100 5000 $N 5 5 results/uk_n5d5.jsonl > /dev/null
 $P -I uk_big.py results/uk_n5d5.jsonl 7 5 2 > results/uk_big_n7.jsonl
 $P -I uk_tally.py results/uk_n5d5.jsonl results/uk_big_n7.jsonl
-# 8. shard keys for class K (Theorem 5.3, Appendix A.4): bounded SAT search under the finest
+# 8. shard keys for class K (Theorem 5.1, Appendix A.4): bounded SAT search under the finest
 #    placement, then larger bounds for the predicted counterexamples not found
 $P -I kshard.py 200 1000 $N 4 4 results/kshard_n4d4.jsonl sanity > /dev/null
 $P -I kshard.py 80 5000 $N 5 5 results/kshard_n5d5.jsonl > /dev/null
@@ -62,7 +62,7 @@ $P -I kshard_recheck.py results/kshard_n4d4.jsonl fresh 4 3 6 $N results/kshard_
 $P -I kshard_tally.py results/kshard_n4d4.jsonl,results/kshard_n5d5.jsonl \
   results/kshard_recheck_n4d4.jsonl,results/kshard_recheck_n5d5.jsonl,results/kshard_recheck2_n5d5.jsonl \
   results/kshard_recheck_n4d4_fresh.jsonl
-# 9. conditional INDs (Theorem 4.9): random schemas of class C with 4 and 5 entities, named families
+# 9. conditional INDs (Theorem 4.5): random schemas of class C with 4 and 5 entities, named families
 #    with 5, values 0..3; the checks that a run leaves unconfirmed are searched again with more entities
 $P -I cind_check.py random 150 1000 $N 4 4 results/cind_random_n4.jsonl > /dev/null
 $P -I cind_check.py random 120 2000 $N 5 4 results/cind_random_n5.jsonl > /dev/null

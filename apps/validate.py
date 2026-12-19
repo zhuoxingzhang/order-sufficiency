@@ -1,5 +1,5 @@
 """Agreement of the analyzer with the 97 hand labels of GitLab and Sentry (corpus/), and its verdicts
-on the ten further applications (Section 6.1, Section 6.2, Figure 4b).
+on the ten further applications (Section 6.1, Section 6.2, Figure 8).
 
 A template is read strictly (a derived value must equal its definition in every state) or one-way
 (derived values may lag behind their rows, so a template that needs atomic visibility only for a

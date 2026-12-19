@@ -7,6 +7,9 @@ the ten apps, not to the sample.  An item's stratum is looked up in <out dir> by
 drawn from an earlier analyzer version can be pooled.  A label is read one-way (atomic with derived =
 yes counts as order); items listed in --derived=I1,I2 are read as derived as well (a sensitivity check).
 A 95% interval comes from resampling the items within each stratum (2,000 rounds).
+If derived_kinds.csv is there, the shares are also split by how the applications write the derived
+values (Figure 4): in the transaction that changes the rows, or later, after its commit, on the next
+read or in a periodic repair.
 Each <dir>:<part,...> names the files <dir>/key_<part>.json (the sample) and <dir>/labels_<part>.csv
 (the labels).  Reads <out dir>/<app>.json or <app>.json.gz.
 Usage: python -I estimate.py <out dir> <dir>:<part,...> [<dir>:<part,...> ...] [--derived=...]
@@ -82,6 +85,21 @@ print('one-way labels, weighted: ' + ', '.join('%s %.0f (%.1f%%)' % (k, est[k], 
                                                 for k in ('none', 'order', 'atomic')))
 print('order among constrained (annotator, weighted): %.1f%%, 95%% interval %.1f-%.1f%%'
       % (100 * share, 100 * boots[50], 100 * boots[1949]))
+if os.path.exists('derived_kinds.csv'):
+    lag = {r['item']: r['written'] != 'in the same transaction' for r in csv.DictReader(open('derived_kinds.csv', encoding='utf-8'))}
+
+    def need(i):
+        if i['label'] != 'atomic' or i['one'] == 'atomic':
+            return {'none': 'unconstrained', 'order': 'only order', 'atomic': 'copy'}[i['label']]
+        return 'derived value that lags' if lag[i['item']] else 'derived value that is exact'
+    fine = Counter()
+    for h, its in by.items():
+        for i in its:
+            fine[need(i)] += size[h] / len(its)
+    print('requirements, weighted: ' + ', '.join('%s %.1f%%' % (k, 100 * v / tot) for k, v in fine.most_common()))
+    con = tot - fine['unconstrained']
+    print('order among constrained: %.1f%% if no derived value may lag, %.1f%% if those may lag that do, %.1f%% if all may' % (
+        100 * fine['only order'] / con, 100 * (fine['only order'] + fine['derived value that lags']) / con, 100 * (con - fine['copy']) / con))
 pool = [i for i in items if i['oneway'] != 'atomic']
 print('analyzer order/none labelled atomic: %d of %d items; weighted %.1f%% of those templates'
       % (sum(i['one'] == 'atomic' for i in pool), len(pool), 100 * rate))

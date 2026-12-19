@@ -1,4 +1,4 @@
-"""Proposition A.8: search again, with more entities, every pair of uk_overlap_n5d5.jsonl that some prediction calls
+"""Proposition A.18: search again, with more entities, every pair of uk_overlap_n5d5.jsonl that some prediction calls
 'not order-insensitive' but for which the search with 5 entities found no counterexample.
 Usage (server): python3 -I uk_overlap_big.py <uk_overlap_n5d5.jsonl> <N> <D> <kmax> <procs> <out.jsonl>"""
 import json

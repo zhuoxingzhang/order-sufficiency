@@ -1,4 +1,4 @@
-"""Proposition A.8: re-search, with more entities, the pairs of uk_n5d5.jsonl for which the prediction
+"""Proposition A.18: re-search, with more entities, the pairs of uk_n5d5.jsonl for which the prediction
 under Fz* (pinned) says 'not order-insensitive' but the search with 5 entities found no counterexample.
 Usage: python3 -I uk_big.py <uk_n5d5.jsonl> <N> <D> <kmax>"""
 import json
@@ -13,7 +13,7 @@ from fresh_k_uk import NAMED_UK, to_sch
 
 
 def pinned(parsed, Fz, uk, pk):
-    """Fz* of Proposition A.8, the least fixpoint: for an IND R[PD] <= S[LC], X_rho(M) holds the
+    """Fz* of Proposition A.18, the least fixpoint: for an IND R[PD] <= S[LC], X_rho(M) holds the
     attributes of L whose counterparts in P lie in M and the sources whose copies lie in M, closed under
     the copy FDs of S (a pointer of S determines its copies); if X_rho(M) contains a unique key of S,
     the pointer P joins M, until no pointer is added.  (Before 2026-10-20 X_rho left out the attributes

@@ -6,22 +6,19 @@ The repository holds the code, the inputs and the stored results behind the figu
 
 | Directory | Paper | Contents |
 |---|---|---|
-| [`corpus/`](corpus) | Sections 6.1 and 6.2, Figure 4a | Cross-database write templates of GitLab and Sentry, classified by hand and by a second annotator, and audits of their readers |
-| [`apps/`](apps) | Sections 6.1 and 6.2, Figure 4b | Static analyzer for Rails and Django applications, run on ten applications, GitLab and Sentry; its agreement with the hand labels; blind hand labels of 135 sampled templates |
-| [`engines/`](engines) | Section 6.3, Figures 6 and 7 | Orphans and inconsistent copies on Citus and Vitess under one two-phase commit and under ordered commits, by read direction and pause |
-| [`cost/`](cost) | Section 6.3, Figure 5 | Latency and throughput of leveled commits relative to the fastest two-phase commit |
-| [`recovery/`](recovery) | Section 6.3, Appendix B | Recovery of a stopped update (Proposition A.13) and deadlocks across workers (Lemma A.14) |
-| [`deciders/`](deciders) | Section 6.4, Figure 8, Appendices A and B | Deciders of order-sufficiency, freezing and shard keys on GitLab, and the bounded searches that check the appendix |
+| [`corpus/`](corpus) | Sections 6.1 and 6.2, Figure 4 | Cross-database write templates of GitLab and Sentry, classified by hand and by a second annotator, and audits of their readers |
+| [`apps/`](apps) | Sections 6.1 and 6.2, Figures 4 and 8, Appendix B.1 | Static analyzer for Rails and Django applications, run on ten applications, GitLab and Sentry; its agreement with the hand labels; blind hand labels of 135 sampled templates; how derived values are maintained and where key values are handed over |
+| [`cluster/`](cluster) | Sections 6.3 to 6.5, Figures 5 to 7, Appendix B.2 | Runs on three machines: two-phase commit, RAMP transactions, snapshot transactions and leveled commits on Citus, Vitess and TiDB, readers, pauses, replicas, clocks and crashes |
+| [`deciders/`](deciders) | Figures 9 and 10, Appendices A and B.3 | Deciders of order-sufficiency, freezing and shard keys on GitLab, and the bounded searches and random tests that check the appendix |
+| [`single-server/`](single-server) | none | The runs of the first version of the paper, with all nodes on one server |
 
 The README of each directory describes its runs and lists the commands that recompute the numbers of the paper from the stored results, without a database.
 
 ## Requirements
 
 - Python 3.11 or later and `pip install -r requirements.txt`; every script runs with `python -I`.
-- For `engines/`, `cost/` and `recovery/`: PostgreSQL 17.11 with Citus 14.2.0, and Vitess 24.0.5 with MySQL 8.4.2 (see [`engines/README.md`](engines/README.md#setup)).
+- For new runs of `cluster/`: PostgreSQL 18.7 with Citus 14.4.1, Vitess 24.0.5 with MySQL 8.4.2 and etcd 3.5.25, and TiDB 8.5.8 on three machines (see [`cluster/README.md`](cluster/README.md#setup)).
 - For new runs of `corpus/` and `apps/`: checkouts of the analyzed applications at the commits given there, whose code is read but never run.
-
-All experiments ran on one server with two 64-core AMD EPYC 7742 processors and 1 TB of memory under Linux.
 
 ## License
 

@@ -1,4 +1,4 @@
-"""Bounded SAT search for updates under conditional INDs (Theorem 4.9, pycosat).
+"""Bounded SAT search for updates under conditional INDs (Theorem 4.5, pycosat).
 
 Schema (dict):
   rels {R: [attrs]}, pk {R: [attrs]}, uk {R: [[attrs]]} (extra unique keys), fds [(R, [X], A)],

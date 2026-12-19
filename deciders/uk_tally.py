@@ -1,7 +1,7 @@
-"""Tally of the bounded SAT check of Proposition A.8 (fresh_k_uk.py, uk_big.py; Appendix A.3).
+"""Tally of the bounded SAT check of Proposition A.18 (fresh_k_uk.py, uk_big.py; Appendix A.3).
 
-For every pair of a schema with unique keys and a freeze, the prediction under Fz* (Proposition A.8)
-and under Fz (Proposition 4.7 as if there were no unique keys) is compared with the bounded search,
+For every pair of a schema with unique keys and a freeze, the prediction under Fz* (Proposition A.18)
+and under Fz (Proposition A.17 as if there were no unique keys) is compared with the bounded search,
 for executability (exec) and for order-insensitivity (comm).  A predicted 'no' without a
 counterexample among 5 entities counts as confirmed if uk_big.py finds one among 7 entities.
 Needs no SAT solver.

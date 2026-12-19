@@ -1,0 +1,5 @@
+# one replica per region: the same redundancy as the Citus cluster, which runs without standbys
+[replication]
+max-replicas = 1
+[schedule]
+leader-schedule-limit = 4

@@ -1,7 +1,7 @@
-"""E4 (Figure 9): sensitivity of optimal freezing (Theorem 5.1) to template frequencies and fan-out.
+"""E4 (Figure 10): sensitivity of optimal freezing (Theorem A.23) to template frequencies and fan-out.
 
 Same conflict graph H as x4_design.m2_study on the class-K fragment of GitLab (179 sharding-key
-copies), with pointers frozen, which is also the graph for fresh updates (Proposition 4.7 drops the
+copies), with pointers frozen, which is also the graph for fresh updates (Proposition A.17 drops the
 pointer edges), so H consists of stars around the copied sources.  The degenerate rule freezes
 every copied source; M2 is the minimum-weight vertex cover (min cut, H is bipartite).
 

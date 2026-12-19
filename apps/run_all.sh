@@ -1,6 +1,6 @@
 #!/bin/sh
 # Static analyzer of Sections 6.1 and 6.2 over the ten further applications, GitLab and Sentry, from
-# scratch, followed by its validation and Figure 4b.  The outputs of the paper are in out/ (gzipped).
+# scratch, followed by its validation and Figure 9.  The outputs of the paper are in out/ (gzipped).
 # SRC is a directory with checkouts of the applications at these commits, in directories named as in
 # the loops below (owner_repository on GitHub):
 #   zulip/zulip 68812981, makeplane/plane 4345fb3e, saleor/saleor 0c0e2697,

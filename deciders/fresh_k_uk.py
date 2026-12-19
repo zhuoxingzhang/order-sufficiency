@@ -1,9 +1,9 @@
-"""Proposition A.8 (unique keys): class K with unique keys that no IND references, under fresh
+"""Proposition A.18 (unique keys): class K with unique keys that no IND references, under fresh
 modification updates, bounded SAT search.
 
-Prediction (recorded as pred_exec and pred_comm): Proposition 4.7 with the freeze Fz itself, that is,
-exec iff C_i in Fz or D_i in Fz at every position, comm iff condition (4) of Theorem 4.5.  Proposition
-A.8 replaces Fz by Fz*, which also freezes the pointer of every IND whose frozen copies pin a unique
+Prediction (recorded as pred_exec and pred_comm): Proposition A.17 with the freeze Fz itself, that is,
+exec iff C_i in Fz or D_i in Fz at every position, comm iff condition (4) of Theorem 4.2.  Proposition
+A.18 replaces Fz by Fz*, which also freezes the pointer of every IND whose frozen copies pin a unique
 key of the referenced relation; uk_tally.py scores both predictions against the search.
 
 Check.  Random class K schemas (selfcheck.gen_K), each with 1 or 2 random unique keys of 1 or

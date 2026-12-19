@@ -1,4 +1,4 @@
-"""Tally of the overlapping-pointer check of Proposition A.8 (uk_overlap.py, uk_overlap_big.py).
+"""Tally of the overlapping-pointer check of Proposition A.18 (uk_overlap.py, uk_overlap_big.py).
 
 For 8,498 pairs of 144 schemas whose INDs out of one relation share pointer attributes, three
 predictions are scored against the bounded search: 'fix' (Fz* as the least fixpoint of Appendix A.3,

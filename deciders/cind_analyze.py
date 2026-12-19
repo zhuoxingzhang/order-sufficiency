@@ -1,4 +1,4 @@
-"""Summarize cind_check.py results (Theorem 4.9): per family/name and check, agreement with the
+"""Summarize cind_check.py results (Theorem 4.5): per family/name and check, agreement with the
 prediction, the freezes with a counterexample, and the smallest counterexample per name.  Records of
 cind_recheck.py among the inputs settle the checks that the first run left unconfirmed.
 Needs no SAT solver.

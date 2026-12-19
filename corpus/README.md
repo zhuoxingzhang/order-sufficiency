@@ -1,11 +1,13 @@
-# Corpus (Sections 6.1 and 6.2, Figure 4a)
+# Corpus (Sections 6.1 and 6.2, Figure 4, Appendix B.1)
 
 | Paper | Produces the results | Numbers and figure from |
 |---|---|---|
-| Section 6.2, Figure 4a | `sentry_classify.py`, `gitlab_classify.py` | `summarize.py` -> `out/templates.csv` |
+| Section 6.2, Figure 4 | `sentry_classify.py`, `gitlab_classify.py` | `summarize.py` -> `out/templates.csv` |
 | Section 6.2, readers of the templates that need atomic visibility | reading of the code | `atomic_audit.md` |
 | Section 6.2, read-path audit (Sentry) | `readpath_probe.py`, `readpath_tolerance.py` | `readpath_audit.md`, `out/readpath_sites.json` |
 | Section 6.2, read-path audit (GitLab) | `gitlab_readpath_probe.py`, `gitlab_readpath_sample.py` | `gitlab_readpath_audit.md`, `gitlab_readpath_review.json` |
+| Section 6.3 and Appendix B.1, rounds of the 76 templates that need only order | reading of the code | `rounds.csv` |
+| Section 6.3 and Appendix B.1, tables and queries that RAMP would cover | `ramp_sites.py` | `out/ramp_sites.json` |
 | Sections 6.1 and 6.2, second annotator | `annotator/templates.csv`, `annotator/sites.csv` | `annotator/agreement.py` |
 
 The stored results reproduce the numbers of the paper without a database:
@@ -21,7 +23,7 @@ Both code bases are read statically; no application code is run.
 - `sentry_corpus.py` and `sentry_rpc.py` scan `src/sentry` of the Sentry checkout for silo models, foreign keys, hybrid-cloud foreign keys, outbox replication and remote procedure calls (`out/sentry_models.json`, `out/sentry_rpc.json`).
 - `sentry_classify.py` holds the hand classification of the 65 Sentry templates (42 outbox replications, 23 synchronous remote writes) with their constraints and code locations, and prints the census of the Sentry schema used in Section 6.2.
 - `gitlab_classify.py` holds the classification of the 32 GitLab templates: the 15 transactions that GitLab exempts from its guard against cross-database writes, and the deletions of the 17 parents whose loose foreign keys cross databases (from `deciders/data/gitlab_schema.json`).
-- `summarize.py` prints Figure 4a and writes `out/templates.csv`, which lists for every template the rows it writes, the constraint between them, the label and the code locations.
+- `summarize.py` prints the rows of GitLab and Sentry in Figure 4 and writes `out/templates.csv`, which lists for every template the rows it writes, the constraint between them, the label and the code locations.
 
 ```bash
 python -I sentry_corpus.py <sentry>/src/sentry out/sentry_models.json
@@ -35,7 +37,7 @@ A template needs only order if some write order keeps the constraints between it
 
 ## Read paths of the order-only templates (Section 6.2)
 
-Write order protects a reader only if it reads first what the update writes last.
+Write order alone protects a reader only if it reads first what the update writes last.
 The audit asks, for each of the 48 Sentry templates that need only order, whether some reader reads the two sides in the other direction, and what that reader does when it meets a child whose parent is gone.
 
 - `readpath_probe.py` lists, for every hybrid-cloud foreign key of the deletion templates, the calls of the parent's RPC service whose arguments use the child's foreign-key column within four lines, in non-test files that name the child model (`out/readpath_probe.json`).
@@ -69,6 +71,31 @@ python -I gitlab_readpath_sample.py <gitlab> out/gitlab_readpath_probe.json 6 9 
 `atomic_audit.md` asks, for each of the 16 templates that need atomic visibility (G12, G13 and G14 of GitLab and 13 of Sentry), whether some reader relies on the copy agreeing with its source.
 It names, for each template, the reader with the most severe consequence and further readers by file and line (for GitLab file and line only), and what the reader decides.
 Each of the 16 templates has such a reader, and for 13 of them the reader decides authentication or authorization.
+
+## Rounds (Section 6.3, Appendix B.1)
+
+`rounds.csv` lists, for each of the 76 templates that need only order, the tables that leveled commits write in every round.
+All rows on which others depend lie in one database in 74 of them, which therefore take two rounds; the other two (D03 and D10 of Sentry) take three.
+
+## Tables and queries under RAMP (Section 6.3, Appendix B.1)
+
+RAMP keeps versions and metadata in every table that it covers, and every query on such a table goes through its layer.
+`ramp_sites.py` counts what it would have to cover if it made the 76 templates that need only order atomically visible.
+
+- Tables: every table of which one of these templates writes a row, parents and children, cascades included, from `out/templates.csv`: 110 of Sentry and 205 of GitLab.
+- Queries: every place in the code, without tests, migrations, previews and seeders, that starts a read on the model class of such a table through the object-relational mapper: 1,961 in Sentry and 2,535 in GitLab.
+  Creations, and chains that end in an update or a deletion, do not count.
+  Reads through associations (`project.issues`), raw SQL and remote calls are left out, so the true number is higher.
+
+`out/ramp_sites.json` lists the tables with their model classes, and for every query the model, the file, the line and the methods that it calls.
+`ramp_sample.py` prints a random sample of 30 queries per application with their context.
+We read the sample with seed 10 by hand, and all 60 places read such a table.
+A first version of the program had also counted methods that write, such as `set_value`, and previews of e-mails; the sample with seed 9 showed this, and the program now leaves them out.
+
+```bash
+python -I ramp_sites.py <sentry>/src/sentry <gitlab> out/ramp_sites.json
+python -I ramp_sample.py <sentry>/src/sentry <gitlab> out/ramp_sites.json 30 10
+```
 
 ## Second annotator (Sections 6.1 and 6.2)
 

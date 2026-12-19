@@ -1,4 +1,4 @@
-"""Theorem 5.3 (admissible shard keys for class K) under hash placement with co-location groups:
+"""Theorem 5.1 (admissible shard keys for class K) under hash placement with co-location groups:
 bounded SAT check on random schemas (Appendix A.4).
 
 Model.  Every relation R has a shard key SK(R), a nonempty tuple of frozen attributes, and a
@@ -12,9 +12,9 @@ entities of one shard atomically, such that the state after every step is legal 
 Predictions, per IND rho = R[P D] <= S[L C] of a class K schema (L = PK(S)):
   carries(rho)  grp(R) = grp(S) and Sigma |= R[P SK(R)] <= S[L SK(S)], that is, every entity of R
                 shares its shard-key value with the entity it references through rho
-  stable(rho)   condition (4) of Theorem 4.5: at every position C_i in Fz, or P <= Fz and D_i in Fz
+  stable(rho)   condition (4) of Theorem 4.2: at every position C_i in Fz, or P <= Fz and D_i in Fz
   arbitrary     every modification update is executable under SK  iff  every unstable IND carries
-                the shard key (Theorem 5.3)
+                the shard key (Theorem 5.1)
   fresh         every fresh modification update is executable under SK  iff  every IND that has a
                 position with C_i and D_i both mutable carries the shard key (the necessary condition
                 of Appendix A.4; the check finds that it is not sufficient)
