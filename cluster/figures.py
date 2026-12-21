@@ -275,7 +275,7 @@ def fault(m, fl):
 
 XC, XD = 7.6, 11.35
 LABELS_C = [(XC + 0.15, 1.73, 'cDeep', r'1\,s'), (XC + 0.15, 1.14, 'cDeep', r'100\,ms'), (XC + 0.08, 0.4, 'cOrder!60!cDeep', r'10\,ms'), (XC + 2, 0.15, 'cOrder', 'fast')]   # just below each curve (log axis)
-LABELS_D = [(XD + .02, 1.92, 'cOrder', 'locks taken after the pause'), (XD + 1.02, .62, 'cOrder', r'locks held\\while pausing'), (XD + 1.02, 1.12, 'black!65', '2PC by the client')]
+LABELS_D = [(XD + .02, 1.87, 'cOrder', 'locks taken after the pause'), (XD + 1.02, .62, 'cOrder', r'locks held\\while pausing'), (XD + 1.02, 1.18, 'black!65', '2PC by the client')]
 
 
 def fig_anomalies():
