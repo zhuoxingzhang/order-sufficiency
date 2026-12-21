@@ -64,10 +64,7 @@ def fig_corpus():
             w = W * s / tot
             if s:
                 t(r'\fill[%s] (%s,%s) rectangle (%s,%s);' % (fills[k][5:], f(x), f(y), f(x + w), f(y - H)))
-                if k < 3:
-                    t(r'\node[%sinner sep=0pt] at (%s,%s) {%s};' % ('text=white,' if k == 0 else '', f(x + w / 2), f(y - H / 2), round(100 * s / tot)))
-                else:
-                    t(r'\node[anchor=west,inner sep=2pt] at (%s,%s) {%s};' % (f(x + w), f(y - H / 2), round(100 * s / tot)))
+                t(r'\node[text=%s,inner sep=0pt] at (%s,%s) {%s};' % ('white' if k == 0 else 'black', f(x + w / 2), f(y - H / 2), round(100 * s / tot)))
             x += w
     y = -3 * (H + gap) - .05
     leg = [(0, 0, 'need only order'), (1, 3.35, 'order, as derived value already lags'), (2, 0, 'order if derived value may lag'), (3, 3.35, 'need atomic visibility')]  # 18 Dec: legend matches the 82% of the text
