@@ -64,10 +64,13 @@ def fig_corpus():
             w = W * s / tot
             if s:
                 t(r'\fill[%s] (%s,%s) rectangle (%s,%s);' % (fills[k][5:], f(x), f(y), f(x + w), f(y - H)))
-                t(r'\node[%sinner sep=0pt] at (%s,%s) {%s};' % ('text=white,' if k == 0 else '', f(x + w / 2), f(y - H / 2), round(100 * s / tot)))
+                if k < 3:
+                    t(r'\node[%sinner sep=0pt] at (%s,%s) {%s};' % ('text=white,' if k == 0 else '', f(x + w / 2), f(y - H / 2), round(100 * s / tot)))
+                else:
+                    t(r'\node[anchor=west,inner sep=2pt] at (%s,%s) {%s};' % (f(x + w), f(y - H / 2), round(100 * s / tot)))
             x += w
     y = -3 * (H + gap) - .05
-    leg = [(0, 0, 'need only order'), (1, 3.75, 'order, derived value lags today'), (2, 0, 'order if derived value may lag'), (3, 3.75, 'need atomic visibility')]  # 18 Dec: legend matches the 82% of the text
+    leg = [(0, 0, 'need only order'), (1, 3.35, 'order, as derived value already lags'), (2, 0, 'order if derived value may lag'), (3, 3.35, 'need atomic visibility')]  # 18 Dec: legend matches the 82% of the text
     for k, x, s in leg:
         yy = y - (.0 if k < 2 else .32)
         x += .75
@@ -92,8 +95,11 @@ ROWS = [  # group, label, class, engine, route, methods in cost, method in conte
 COL = dict(pc='black!55', av='cAtomic', lev='cOrder')
 
 
+BASE = r'text height=4.5pt,text depth=0pt'          # one baseline for all labels and numbers of a row, 4.5pt is the height of a digit
+
+
 def fig_cost(wrate=200):
-    t = Pic(r'x=1cm,y=1cm,font=\scriptsize')
+    t = Pic(r'x=1cm,y=1cm,font=\scriptsize,b/.style={%s}' % BASE)
     pitch, ggap, ys, y = .27, .13, [], 0
     for i, r in enumerate(ROWS):
         if r[0] and i:
@@ -102,6 +108,9 @@ def fig_cost(wrate=200):
         y -= pitch
     bot = ys[-1] - .2
     for i, r in enumerate(ROWS):
+        if r[2] == 'lev':
+            t(r'\fill[cOrder!10] (2.4,%s) rectangle (17.75,%s);' % (f(ys[i] - pitch / 2), f(ys[i] + pitch / 2)))
+    for i, r in enumerate(ROWS):
         if r[0]:
             j = i
             while j + 1 < len(ROWS) and not ROWS[j + 1][0]:
@@ -109,9 +118,9 @@ def fig_cost(wrate=200):
             t(r'\node[anchor=west,align=left,inner sep=0pt] at (0,%s) {%s};' % (f((ys[i] + ys[j]) / 2), r[0]))
             if i:
                 t(r'\draw[black!25] (0,%s) -- (17.75,%s);' % (f(ys[i] + pitch / 2 + ggap / 2), f(ys[i] + pitch / 2 + ggap / 2)))
-        t(r'\node[anchor=east,inner sep=0pt] at (4.05,%s) {%s};' % (f(ys[i]), r[1]))
+        t(r'\node[b,anchor=east,inner sep=0pt] at (4.05,%s) {%s};' % (f(ys[i]), r[1]))
     X0, PW, GAP = 4.25, 2.45, .31
-    panels = [('(a) One client:\\\\latency (ms)', 'lat', (1, 32), [1, 2, 4, 8, 16, 32]), ('(b) 64 clients:\\\\throughput (1,000/s)', 'tput', (0, 26), [0, 10, 20]),
+    panels = [('(a) One client:\\\\latency (ms)', 'lat', (.5, 32), [1, 2, 4, 8, 16, 32]), ('(b) 64 clients:\\\\throughput (1,000/s)', 'tput', (0, 26), [0, 10, 20]),
               ('(c) Contended renames:\\\\writer latency (ms)', 'w', (1, 64), [1, 4, 16]), ('(d) Contended renames:\\\\reader latency (ms)', 'r', (.5, 8), [.5, 1, 2, 4, 8]),
               ('(e) Contended renames:\\\\illegal reads (\\%)', 'bad', (0, 1.2), [0, .5, 1])]
     for p, (title, kind, (lo, hi), ticks) in enumerate(panels):
@@ -144,16 +153,17 @@ def fig_cost(wrate=200):
                 t(r'\draw[%s,line width=0.9pt] (%s,%s) -- (%s,%s);' % (c, f(s(a)), yy, f(s(b)), yy))
                 t(r'\draw[%s,line width=0.9pt] (%s,%s) -- +(0,0.12);' % (c, f(s(b)), f(ys[i] - .06)))
                 t(r'\fill[%s] (%s,%s) circle (1.6pt);' % (c, f(s(a)), yy))
-                t(r'\node[anchor=south,inner sep=1.6pt,font=\tiny] at (%s,%s) {%s};' % (f(s(a)), f(ys[i] - .02), sig(a, 2)) if 0 else '%')
+                if kind == 'lat':
+                    t(r'\node[b,anchor=east,inner sep=2.8pt] at (%s,%s) {%s};' % (f(s(a)), yy, f'{a:.2f}' if a < 10 else f'{a:.1f}'))
             else:
                 if a:
                     t(r'\fill[%s] (%s,%s) rectangle (%s,%s);' % (c, f(x0), f(ys[i] - .08), f(s(a)), f(ys[i] + .08)))
-                t(r'\node[anchor=west,inner sep=1.5pt] at (%s,%s) {%s};' % (f(s(a)), yy, ('0' if not a else f'{a:.2f}' if a < 1 else sig(a, 2)) if kind == 'bad' else f'{a:.1f}'))
-    return '\n'.join(x for x in t.end().split('\n') if x != '%')
+                t(r'\node[b,anchor=west,inner sep=1.5pt] at (%s,%s) {%s};' % (f(s(a)), yy, ('0' if not a else f'{a:.2f}' if a < 1 else sig(a, 2)) if kind == 'bad' else f'{a:.1f}'))
+    return t.end()
 
 
 # ------------------------------------------------------------------ Fig. 6: round trips and rounds
-def lines_panel(t, x0, y0, w, h, xs, ys, xticks, yticks, xlab, ylab, title, series, xlog, ylog, dy=.42):
+def lines_panel(t, x0, y0, w, h, xs, ys, xticks, yticks, xlab, ylab, title, series, xlog, ylog, dy=.42, lines=None, marks=None):
     """series: list of (style, mark, [(x, y)])"""
     sx = (log if xlog else lin)(*xs, x0, w)
     sy = (log if ylog else lin)(*ys, y0, h)
@@ -167,21 +177,22 @@ def lines_panel(t, x0, y0, w, h, xs, ys, xticks, yticks, xlab, ylab, title, seri
     t(r'\node[anchor=north,inner sep=0pt] at (%s,%s) {%s};' % (f(x0 + w / 2), f(y0 - .33), xlab))
     if ylab:
         t(r'\node[anchor=south,rotate=90,inner sep=0pt,align=center] at (%s,%s) {%s};' % (f(x0 - dy), f(y0 + h / 2), ylab))
-    t(r'\node[anchor=south,font=\scriptsize\bfseries,inner sep=0pt] at (%s,%s) {%s};' % (f(x0 + w / 2), f(y0 + h + .1), title))
-    for style, mark, pts in series:
-        pts = [(sx(a), sy(b)) for a, b in pts if b is not None]
-        if not pts:
-            continue
-        t(r'\draw[%s] %s;' % (style, ' -- '.join('(%s,%s)' % (f(a), f(b)) for a, b in pts)))
-        for a, b in pts:
-            t(mark % (f(a), f(b)))
+    t(r'\node[anchor=base,font=\scriptsize\bfseries,inner sep=0pt] at (%s,%s) {%s};' % (f(x0 + w / 2), f(y0 + h + .17), title))
+    P = [(style, mark, [(sx(a), sy(b)) for a, b in pts if b is not None]) for style, mark, pts in series]
+    for i in lines or range(len(P)):
+        t(r'\draw[%s] %s;' % (P[i][0], ' -- '.join('(%s,%s)' % (f(a), f(b)) for a, b in P[i][2])))
+    for i in marks or range(len(P)):
+        for a, b in P[i][2]:
+            t(P[i][1] % (f(a), f(b)))
 
 
 DOT = r'\fill[%s] (%%s,%%s) circle (1.3pt);'
 RING = r'\draw[%s,fill=white,line width=0.7pt] (%%s,%%s) circle (1.3pt);'
 SQ = r'\fill[%s] (%%s,%%s) +(-1.3pt,-1.3pt) rectangle +(1.3pt,1.3pt);'
-LS = dict(pc=('black!55,line width=0.9pt', SQ % 'black!55'), pd=('black!55,densely dashed,line width=0.9pt', RING % 'black!55'),
-          av=('cAtomic,line width=0.9pt', DOT % 'cAtomic'), lev=('cOrder,line width=0.9pt', DOT % 'cOrder'), es=('cOrder,densely dashed,line width=0.9pt', RING % 'cOrder'))
+OSQ = r'\draw[%s,fill=white,line width=0.6pt] (%%s,%%s) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);'
+TRI = r'\fill[%s] (%%s,%%s) +(90:1.9pt) -- +(210:1.9pt) -- +(330:1.9pt) -- cycle;'
+LS = dict(pc=('black!55,line width=0.9pt', SQ % 'black!55'), pd=('black!55,densely dashed,line width=0.9pt', OSQ % 'black!55'),
+          av=('cAtomic,line width=0.9pt', TRI % 'cAtomic'), lev=('cOrder,line width=0.9pt', DOT % 'cOrder'), es=('cOrder,densely dashed,line width=0.9pt', RING % 'cOrder'))
 
 
 def fig_sweeps():
@@ -199,7 +210,7 @@ def fig_sweeps():
             pts.append((a + .2, v))
         S.append((*LS[k], pts))
     lines_panel(t, 0, 0, 3.15, 2.0, (.2, 60), (1, 700), [(.2, 0), (1.2, 1), (2.2, 2), (5.2, 5), (10.2, 10), (20.2, 20), (50.2, 50)], [1, 10, 100], 'Added round trip (ms)', 'Latency (ms)',
-                '(a) Distance', S, 1, 1)
+                '(a) Distance', S, 1, 1, lines=(0, 3, 1, 2, 4), marks=(0, 1, 3, 4, 2))
     S = []
     for k, route, ms in M:
         pts = []
@@ -211,8 +222,8 @@ def fig_sweeps():
                 stand_in(f'rounds {k}', 'ok')
             pts.append((n, min(xs)))
         S.append((*LS[k], pts))
-    lines_panel(t, 4.2, 0, 3.15, 2.0, (1.8, 8.2), (0, 4.6), [(n, n) for n in (2, 3, 4, 6, 8)], [0, 1, 2, 3, 4], 'Rounds of \\textsf{leveled commits}', '', '(b) Rounds', S, 0, 0)
-    leg = [('pc', 0, 0, '2PC of Citus'), ('pd', 2.05, 0, '2PC by the client'), ('av', 4.6, 0, 'RAMP'), ('lev', 0, 1, r'\textsf{leveled commits}'), ('es', 2.75, 1, r'\textsf{leveled commits}, eager first round')]
+    lines_panel(t, 4.2, 0, 3.15, 2.0, (1.8, 8.2), (0, 4.6), [(n, n) for n in (2, 3, 4, 6, 8)], [0, 1, 2, 3, 4], 'Rounds of \\textsf{leveled commits}', 'Latency (ms)', '(b) Rounds', S, 0, 0, lines=(0, 1, 2, 3, 4), marks=(0, 1, 3, 4, 2))
+    leg = [('pc', 0, 0, '2PC of Citus'), ('pd', 2.2, 0, '2PC by the client'), ('av', 4.75, 0, 'RAMP'), ('lev', 0, 1, r'\textsf{leveled commits}'), ('es', 2.2, 1, r'\textsf{leveled commits}, eager first round')]
     for k, x, r, s in leg:
         x, y = x - .35, -.78 - .3 * r
         t(r'\draw[%s] (%s,%s) -- +(0.42,0);' % (LS[k][0], f(x), f(y)))
@@ -274,12 +285,12 @@ def fault(m, fl):
 
 
 XC, XD = 7.6, 11.35
-LABELS_C = [(XC + 0.15, 1.73, 'cDeep', r'1\,s'), (XC + 0.15, 1.14, 'cDeep', r'100\,ms'), (XC + 0.08, 0.4, 'cOrder!60!cDeep', r'10\,ms'), (XC + 2, 0.15, 'cOrder', 'fast')]   # just below each curve (log axis)
+LABELS_C = [(XC + 0.15, 1.7, 'cDeep', r'1\,s between reads'), (XC + 0.15, 1.14, 'cDeep', r'100\,ms'), (XC + 0.08, 0.4, 'cOrder!60!cDeep', r'10\,ms'), (XC + 1.93, 0.15, 'cOrder', r'0\,ms')]   # just below each curve (log axis)
 LABELS_D = [(XD + .02, 1.87, 'cOrder', 'locks taken after the pause'), (XD + 1.02, .62, 'cOrder', r'locks held\\while pausing'), (XD + 1.02, 1.18, 'black!65', '2PC by the client')]
 
 
 def fig_anomalies():
-    t = Pic(r'x=1cm,y=1cm,font=\scriptsize')
+    t = Pic(r'x=1cm,y=1cm,font=\scriptsize,b/.style={%s}' % BASE)
     if not rows('fault'):
         stand_in('fault', 'ok')
     H = 2.0
@@ -302,8 +313,8 @@ def fig_anomalies():
         t(r'\node[anchor=north,align=center,inner sep=2.5pt] at (%s,0) {%s};' % (f(xc), lab))
     t(r'\draw[black!60] (%s,0) -- (%s,0);' % (f(x0), f(x0 + w)))
     t(r'\node[anchor=south,rotate=90,inner sep=0pt] at (%s,%s) {Runs with orphan (\%%)};' % (f(x0 - .4), f(H / 2)))
-    t(r'\node[anchor=south,font=\scriptsize\bfseries,inner sep=0pt] at (%s,%s) {(a) Natural orphans};' % (f(x0 + w / 2), f(H + .12)))
-    t(r'\fill[white] (%s,%s) rectangle (%s,%s);' % (f(x0 + .04), f(H - .68), f(x0 + 1.75), f(H + .03)))
+    t(r'\node[anchor=base,font=\scriptsize\bfseries,inner sep=0pt] at (%s,%s) {(a) Natural orphans};' % (f(x0 + w / 2), f(H + .17)))
+    t(r'\fill[white] (%s,%s) rectangle (%s,%s);' % (f(x0), f(H - .68), f(x0 + 1.75), f(H + .03)))
     for i, (c, s) in enumerate((('black!55', '2PC, insertion'), ('black!30', '2PC, deletion'), ('cOrder', r'\textsf{leveled commits}'))):
         t(r'\fill[%s] (%s,%s) rectangle +(0.16,0.14);' % (c, f(x0 + .12), f(H - .16 - .23 * i)))
         t(r'\node[anchor=west,inner sep=2pt] at (%s,%s) {%s};' % (f(x0 + .28), f(H - .09 - .23 * i), s))
@@ -321,7 +332,7 @@ def fig_anomalies():
         ser.append((st_, '%% %s %s', pts))
     if not rows('skew'):
         stand_in('skew', 'ok')
-    lines_panel(t, 3.9, 0, 2.8, H, (.01, 20), (.02, 100), [(.01, '0.01'), (.1, '0.1'), (1, '1'), (10, '10')], [.1, 1, 10, 100], 'Skew of the two commits (ms)', 'Commits with more skew (\\%)',
+    lines_panel(t, 3.9, 0, 2.8, H, (.01, 20), (.02, 100), [(.01, '0.01'), (.1, '0.1'), (1, '1'), (10, '10')], [.1, 1, 10, 100], 'Skew of the two commits (ms)', '2PCs with more skew (\\%)',
                 '(b) Natural skew', [(a, b, [(max(x, .01), y) for x, y in p]) for a, b, p in ser], 1, 1)
     for i, (st_, s) in enumerate((('black!75', 'idle'), ('black!75,densely dashed', 'both loaded'), ('cSet', 'one loaded'))):
         t(r'\draw[%s,line width=0.9pt] (%s,%s) -- +(0.25,0);' % (st_, f(5.45), f(H - .12 - .23 * i)))
@@ -357,21 +368,21 @@ def fig_anomalies():
     sx = lin(0, max(fault('2pc', fl) for fl, _ in FNAMES if fl != 'relay'), xb, 1.0)
     for i, (fl, lab) in enumerate(FNAMES):
         y = top - i * .27
-        t(r'\node[anchor=east,inner sep=1pt] at (%s,%s) {%s};' % (f(xb - .05), f(y), lab.replace('-\\\\', '')))
+        t(r'\node[b,anchor=east,inner sep=1pt] at (%s,%s) {%s};' % (f(xb - .05), f(y), lab.replace('-\\\\', '')))
         if fl == 'relay':                                   # a 2PC has no relay
-            t(r'\node[anchor=west,inner sep=1.5pt] at (%s,%s) {--};' % (f(xb), f(y)))
+            t(r'\node[b,anchor=west,inner sep=1.5pt] at (%s,%s) {--};' % (f(xb), f(y)))
         else:
             v = fault('2pc', fl)
             t(r'\fill[black!55] (%s,%s) rectangle (%s,%s);' % (f(xb), f(y - .085), f(sx(v)), f(y + .085)))
-            t(r'\node[anchor=west,inner sep=1.5pt] at (%s,%s) {%.1f};' % (f(sx(v)), f(y), v))
+            t(r'\node[b,anchor=west,inner sep=1.5pt] at (%s,%s) {%.1f};' % (f(sx(v)), f(y), v))
         v = fault('lev', fl)
-        t(r'\node[inner sep=0pt,text=cOrder] at (%s,%s) {%s};' % (f(xz), f(y), '0' if not v else f'{v:.2f}'))
+        t(r'\node[b,inner sep=0pt,text=cOrder] at (%s,%s) {%s};' % (f(xz), f(y), '0' if not v else f'{v:.2f}'))
     t(r'\node[anchor=base west,inner sep=0pt,text=black!65] at (%s,%s) {2PC of Citus};' % (f(xb), f(top + .27)))
     t(r'\node[anchor=base,inner sep=0pt,text=cOrder] at (%s,%s) {\textsf{leveled}};' % (f(xz), f(top + .48)))
     t(r'\node[anchor=base,inner sep=0pt,text=cOrder] at (%s,%s) {\textsf{commits}};' % (f(xz), f(top + .27)))
     t(r'\draw[black!40] (%s,%s) -- (%s,%s);' % (f(xb - .62), f(top + .19), f(xz + .32), f(top + .19)))
     t(r'\node[anchor=north,inner sep=0pt] at (%s,-0.33) {Reads with orphan (\%%)};' % f((xb + xz) / 2))
-    t(r'\node[anchor=south,font=\scriptsize\bfseries,inner sep=0pt] at (%s,%s) {(e) Crashes};' % (f((xb + xz) / 2), f(H + .12)))
+    t(r'\node[anchor=base,font=\scriptsize\bfseries,inner sep=0pt] at (%s,%s) {(e) Crashes};' % (f((xb + xz) / 2), f(H + .17)))
     return '\n'.join(x for x in t.end().split('\n') if not x.startswith('% '))
 
 
