@@ -274,7 +274,7 @@ def fault(m, fl):
 
 
 XC, XD = 7.6, 11.35
-LABELS_C = [(XC + .15, 1.58, 'cDeep', r'1\,s'), (XC + .15, .98, 'cDeep', r'100\,ms'), (XC + .15, .30, 'cOrder!60!cDeep', r'10\,ms'), (XC + 2.0, .2, 'cOrder', 'fast')]   # below each curve (log axis)
+LABELS_C = [(XC + 0.15, 1.73, 'cDeep', r'1\,s'), (XC + 0.15, 1.14, 'cDeep', r'100\,ms'), (XC + 0.08, 0.4, 'cOrder!60!cDeep', r'10\,ms'), (XC + 2, 0.15, 'cOrder', 'fast')]   # just below each curve (log axis)
 LABELS_D = [(XD + .02, 1.92, 'cOrder', 'locks taken after the pause'), (XD + 1.02, .62, 'cOrder', r'locks held\\while pausing'), (XD + 1.02, 1.12, 'black!65', '2PC by the client')]
 
 
@@ -342,7 +342,7 @@ def fig_anomalies():
     lines_panel(t, XC, 0, 2.8, H, (-.3, len(D) - .7), (FLOOR, top), [(pos[d], f'{d:,}') for d in (0, 1, 10, 100, 1000)], [.1, 1, 10], 'Pause $\\delta$ (ms)', 'Reads with orphan (\\%)', '(c) Pauses and slow readers', ser, 0, 1)
     t(r'\node[anchor=east,inner sep=2pt] at (%s,0) {0};' % f(XC))
     for x, y, c, s in LABELS_C:
-        t(r'\node[text=%s,anchor=west,inner sep=1pt] at (%s,%s) {%s};' % (c, f(x), f(y), s))
+        t(r'\node[text=%s,fill=white,anchor=west,inner sep=.6pt] at (%s,%s) {%s};' % (c, f(x), f(y), s))
     # (d) one hot group
     D2 = (0, 1, 2, 5, 10, 20, 50, 100)
     pos = {d: i for i, d in enumerate(D2)}

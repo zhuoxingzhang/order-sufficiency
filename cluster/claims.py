@@ -39,7 +39,8 @@ for k in (8, 3, 32, 128):
           '| eager/lev lat', r(ratio('eager', 'lev', 0, k)), 'tput', r(ratio('eager', 'lev', 4, k)), '| per row/lev', r(ratio('per row', 'lev', 0, k)), '| RAMP-S/F lat', r(ratio('RAMP-S', 'RAMP-F', 0, k)), 'tput', r(ratio('RAMP-S', 'RAMP-F', 4, k)),
           '| vt 2PC/lev', r(ratio('vt 2PC', 'vt lev', 0, k)), 'tput', r(ratio('vt 2PC', 'vt lev', 4, k)), 'MULTI/lev', r(ratio('vt MULTI', 'vt lev', 0, k)), r(ratio('vt MULTI', 'vt lev', 4, k)), 'RAMP/lev', r(ratio('vt RAMP', 'vt lev', 0, k)), r(ratio('vt RAMP', 'vt lev', 4, k)))
     print('   RAMP coord/lev coord lat', r(ratio('RAMP-F coord', 'lev coord', 0, k)), 'tput', r(ratio('RAMP-F coord', 'lev coord', 4, k)), '| engine 2PC at a worker/lev lat', r(ratio('2PC engine direct', 'lev', 0, k)), 'tput', r(ratio('2PC engine direct', 'lev', 4, k)),
-          '| engine 2PC at a worker/coordinator lat', r(ratio('2PC engine direct', '2PC coord', 0, k)), 'tput', r(ratio('2PC engine direct', '2PC coord', 4, k)), '| tidb/lev lat', r(ratio('tidb', 'lev', 0, k)), 'tput', r(ratio('tidb', 'lev', 4, k)))
+          '| engine 2PC at a worker/coordinator lat', r(ratio('2PC engine direct', '2PC coord', 0, k)), 'tput', r(ratio('2PC engine direct', '2PC coord', 4, k)), '| tidb/lev lat', r(ratio('tidb', 'lev', 0, k)), 'tput', r(ratio('tidb', 'lev', 4, k)),
+          '| lev on shard tables/2PC client lat', r(ratio('lev on shard tables', '2PC client', 0, k)), 'tput', r(ratio('lev on shard tables', '2PC client', 4, k)))
 ex = {}
 for x in rows('cost', 'rtt', 'rounds'):
     if x.get('exhausted') or x.get('errors') or x.get('aborts', 0) > .01 * max(1, x['ops']):
@@ -63,6 +64,14 @@ for key in sorted(D, key=str):
     print(' '.join(map(str, key)), '| n', len(xs), '| W', r(m('w_p50')), r(m('w_p99')), 'done', r(m('d_p50')), 'tput', r(m('w_tput'), 0), '| R', r(m('r_p50')), r(m('r_p99')), '| bad', sum(x['orphan'] for x in xs), sum(x['stale'] for x in xs),
           'of', n, f'= {100 * bad / n:.3f}%' if n else '', '| extra', sum(x.get('extra') or 0 for x in xs), '| MB', [x.get('mb') or x.get('size_mb') or x.get('bytes') for x in xs][:1], 'err', sum(len(x.get('errors') or {}) for x in xs),
           f"| locks that failed {sum(x.get('fails') or 0 for x in xs)} of {sum(x.get('tries') or 0 for x in xs)}", f"| reports: {sum(x.get('missing') or 0 for x in xs)} rows missing, {sum(x.get('wrong') or 0 for x in xs)} wrong" if key[-1] == 'report' else '')
+
+sec('contended renames, 200 per second: ratios of the medians')
+cell = lambda e, m, ro='', rd='': next(v for k, v in D.items() if k[:7] == ('main', e, m, ro, 'rename', rd, 200) and k[-1] == 'nav')  # noqa: E731
+quot = lambda a, b, *fs: [r(med([x[f] for x in a]) / med([x[f] for x in b]), 3) for f in fs]                                      # noqa: E731
+print('lev/2PC client', quot(cell('citus', 'lev', 'direct'), cell('citus', '2pcd', 'direct'), 'w_p50', 'w_p99'), '| lev/2PC coord', quot(cell('citus', 'lev', 'direct'), cell('citus', '2pc', 'coord'), 'w_p50', 'w_p99'),
+      '| Vitess lev/2PC', quot(cell('vitess', 'lev'), cell('vitess', '2pc'), 'w_p50', 'w_p99'), 'MULTI/lev', quot(cell('vitess', 'multi'), cell('vitess', 'lev'), 'w_p50', 'w_p99'))
+for e, ro in (('citus', 'direct'), ('citus', 'coord'), ('vitess', '')):
+    print('RAMP/lev', e, ro, 'writers, readers', quot(cell(e, 'RF', ro), cell(e, 'lev', ro), 'w_p50', 'r_p50'))
 
 sec('round trips (RTT sweep): p50 by added round trip')
 adds = sorted({x['rtt_added_ms'] for x in rows('rtt')})
@@ -107,7 +116,7 @@ for key in sorted(A):
 
 sec('skew of the two commits (ms): p50 p90 p99 p99.9 max')
 for k, v in skews().items():
-    print(k, len(v), [round(quant(v, q), 3) for q in (.5, .9, .99, .999, 1)])
+    print(k, len(v), [round(quant(v, q), 3) for q in (.5, .9, .99, .999, 1)], f'over a third of a millisecond: {100 * sum(x > 1 / 3 for x in v) / len(v):.1f}%')
 
 for f_, k_ in (('replica', ('mode', 'load_cond', 'op', 'writer', 'rroute')), ('replica_vt', ('load_cond', 'op', 'writer', 'wait', 'rroute'))):
     sec(f_)

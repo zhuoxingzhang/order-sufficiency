@@ -44,7 +44,7 @@ python -I figures.py results      # Figures 4 to 7 as TikZ code
 ## Programs
 
 - `x7bench.py` is the benchmark client for single updates of k rows (templates `ins`, `del` and `rep`, and `chain`); its docstring defines every way of writing.
-  The paper uses `h` and `hA` (2PC of the engine), `Pd` (2PC by the client with a logged decision), `Pp` (the same without the log), `RF` and `RS` (RAMP-Fast and RAMP-Small), `Los` (leveled commits with an outbox), `Ls` (without it), `Es` (eager first round), `Ps` (ordered 2PC), `ms` (the default mode of Vitess) and `b` (one commit per row).
+  The paper uses `h` and `hA` (2PC of the engine), `Pd` (2PC by the client with a logged decision), `Pp` (the same without the log), `RF` and `RS` (RAMP-Fast and RAMP-Small), `Los` (leveled commits with an outbox), `Ls` (without it), `Lt` (without it and on the shard tables, as `Pd`), `Es` (eager first round), `Ps` (ordered 2PC), `ms` (the default mode of Vitess) and `b` (one commit per row).
   For every cell, the paper compares with the fastest 2PC.
 - `contend.py` runs writers and readers that meet on hot groups, in an open loop with Poisson arrivals.
   `--pause last`, `all` and `late` place the pause before the last round, before every round with the locks taken first, or before every round with the locks taken after it.
